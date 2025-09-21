@@ -1,0 +1,44 @@
+{% extends 'base.html' %} {% block title %}쪽지함 – Roommate Matching{% endblock
+%} {% block content %}
+<div class="container py-4" style="max-width: 720px">
+  <h3 class="mb-3">📬 매칭 요청 쪽지함</h3>
+
+  {% if senders %}
+  <div class="list-group">
+    {% for s in senders %}
+    <div class="list-group-item py-3">
+      <h5 class="mb-1">
+        {{ s.name }} <small class="text-muted">({{ s.student_id }})</small>
+      </h5>
+      <p class="mb-1 small text-muted">
+        {{ s.grade }}학년 · {{ s.age }}세 · {{ s.major }} · {{ s.mbti }} · {{
+        "흡연" if s.smoke == "Y" else "비흡연" }}<br />
+        <strong>주소:</strong> {{ s.address }}<br />
+        수면 {{ s.sleep_time }} · 샤워 {{ s.shower_time }}분
+      </p>
+      <div class="mt-2">
+        <form
+          action="{{ url_for('match.accept') }}"
+          method="post"
+          class="d-inline"
+        >
+          <input type="hidden" name="sender_id" value="{{ s.student_id }}" />
+          <button class="btn btn-sm btn-success">수락</button>
+        </form>
+        <form
+          action="{{ url_for('match.reject') }}"
+          method="post"
+          class="d-inline ms-1"
+        >
+          <input type="hidden" name="sender_id" value="{{ s.student_id }}" />
+          <button class="btn btn-sm btn-outline-secondary">거절</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-muted">도착한 매칭 요청이 없습니다.</p>
+  {% endif %}
+</div>
+{% endblock %}

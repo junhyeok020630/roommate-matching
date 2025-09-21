@@ -1,0 +1,43 @@
+{% extends 'base.html' %} {% block title %}룸메이트 탐색 – Roommate Matching{%
+endblock %} {% block content %}
+<div class="container py-4" style="max-width: 720px">
+  <h3 class="mb-3">🔎 룸메이트 탐색</h3>
+
+  <form
+    action="{{ url_for('search.results') }}"
+    method="post"
+    class="card p-4 shadow-sm"
+  >
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <label class="form-label">기숙사</label>
+        <select name="dorm" class="form-select" required>
+          <option value="1기숙사">1기숙사</option>
+          <option value="2기숙사">2기숙사</option>
+          <option value="3기숙사">3기숙사</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">호실</label>
+        <select name="room_type" class="form-select" required>
+          <option value="2인실">2인실</option>
+          <option value="4인실">4인실</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">성별</label>
+        <select name="gender" class="form-select" required>
+          <option value="M">남성</option>
+          <option value="F">여성</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 우선순위 선택 UI 삭제, scoring.py 내부 고정 로직 사용 -->
+
+    <div class="d-grid">
+      <button type="submit" class="btn btn-primary">탐색 시작</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

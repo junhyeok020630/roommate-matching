@@ -1,0 +1,64 @@
+{% extends 'base.html' %} {% block title %}채팅 – Roommate Matching{% endblock
+%} {% block content %}
+<div class="container py-4">
+  <h3 class="mb-3">🗨️ 룸메이트 채팅</h3>
+  <div
+    id="chat-box"
+    class="border rounded p-3 mb-3"
+    style="height: 400px; overflow-y: auto"
+  ></div>
+
+  <form id="chat-form" class="d-flex gap-2">
+    <input
+      id="chat-input"
+      class="form-control"
+      placeholder="메시지를 입력하세요…"
+      autocomplete="off"
+    />
+    <button type="submit" class="btn btn-primary">전송</button>
+  </form>
+</div>
+
+<script>
+  // Socket.IO 초기화  (base.html head에 CDN 포함)
+  const socket = io("/ws/chat");
+  const matchId = "{{ match_id }}";
+
+  // room join
+  socket.emit("join", { match_id: matchId });
+
+  // 메시지 렌더링 함수
+  function appendMsg(payload, isOwn = false) {
+    const wrapper = document.createElement("div");
+    wrapper.className = isOwn ? "text-end" : "text-start";
+    wrapper.innerHTML = `<span class='badge bg-${
+      isOwn ? "primary" : "secondary"
+    }'>${payload.text}</span>
+                        <small class='text-muted ms-1'>${payload.ts}</small>`;
+    document.getElementById("chat-box").appendChild(wrapper);
+    document.getElementById("chat-box").scrollTop = chatBox.scrollHeight;
+  }
+
+  // 서버에서 온 메시지 이벤트
+  socket.on("message", (payload) => {
+    appendMsg(payload, false);
+  });
+
+  // 상태 메시지(입장, 퇴장)
+  socket.on("status", (payload) => {
+    appendMsg({ text: payload.msg, ts: "" });
+  });
+
+  // 폼 제출 → 메시지 보내기
+  document.getElementById("chat-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chat-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    socket.emit("message", { match_id: matchId, text });
+    appendMsg({ text, ts: new Date().toLocaleTimeString() }, true);
+    input.value = "";
+  });
+</script>
+{% endblock %}

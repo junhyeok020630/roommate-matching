@@ -1,0 +1,151 @@
+{% extends 'base.html' %} {% block title %}회원가입 – Roommate Matching{%
+endblock %} {% block content %}
+<div class="container py-5" style="max-width: 540px">
+  <h3 class="text-center mb-4">회원가입</h3>
+
+  <form
+    action="{{ url_for('auth.signup') }}"
+    method="post"
+    class="card p-4 shadow-sm"
+  >
+    <!-- ───── 기본 정보 ───── -->
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <label class="form-label">학번</label>
+        <input name="student_id" class="form-control" required />
+      </div>
+      <div class="col-6">
+        <label class="form-label">이름</label>
+        <input name="name" class="form-control" required />
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">비밀번호</label>
+      <input type="password" name="password" class="form-control" required />
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-4">
+        <label class="form-label">학년</label>
+        <select name="grade" class="form-select" required>
+          <option value="1">1학년</option>
+          <option value="2">2학년</option>
+          <option value="3">3학년</option>
+          <option value="4">4학년</option>
+        </select>
+      </div>
+      <div class="col-4">
+        <label class="form-label">나이</label>
+        <input
+          type="number"
+          name="age"
+          min="18"
+          max="30"
+          class="form-control"
+          required
+        />
+      </div>
+      <div class="col-4">
+        <label class="form-label">성별</label>
+        <select name="gender" class="form-select" required>
+          <option value="M">남</option>
+          <option value="F">여</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-8">
+        <label class="form-label">전공</label>
+        <input name="major" class="form-control" required />
+      </div>
+      <div class="col-4">
+        <label class="form-label">MBTI</label>
+        <input
+          name="mbti"
+          maxlength="4"
+          class="form-control text-uppercase"
+          placeholder="INFP"
+        />
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label me-3">흡연 여부</label>
+      <div class="form-check form-check-inline">
+        <input
+          class="form-check-input"
+          type="radio"
+          id="smokeY"
+          name="smoke"
+          value="Y"
+        />
+        <label class="form-check-label" for="smokeY">흡연</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input
+          class="form-check-input"
+          type="radio"
+          id="smokeN"
+          name="smoke"
+          value="N"
+          checked
+        />
+        <label class="form-check-label" for="smokeN">비흡연</label>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <label class="form-label">평소 취침 시간</label>
+        <input type="time" name="sleep_time" class="form-control" required />
+      </div>
+      <div class="col-6">
+        <label class="form-label">샤워 시간(분)</label>
+        <input
+          type="number"
+          name="shower_time"
+          min="5"
+          max="60"
+          step="5"
+          class="form-control"
+          required
+        />
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <label class="form-label">기숙사</label>
+        <select name="dorm" class="form-select" required>
+          <option value="1기숙사">1기숙사</option>
+          <option value="2기숙사">2기숙사</option>
+          <option value="3기숙사">3기숙사</option>
+        </select>
+      </div>
+      <div class="col-6">
+        <label class="form-label">호실</label>
+        <select name="room_type" class="form-select" required>
+          <option value="2인실">2인실</option>
+          <option value="4인실">4인실</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ───── 주소만 입력 ───── -->
+    <div class="mb-4">
+      <label class="form-label">주소 (도로명)</label>
+      <input
+        name="address_text"
+        class="form-control"
+        placeholder="예) 서울특별시 성동구 왕십리로 222"
+        required
+      />
+    </div>
+
+    <!-- 가입 버튼 -->
+    <button class="btn btn-primary w-100">가입 완료</button>
+  </form>
+</div>
+{% endblock %}

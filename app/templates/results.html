@@ -1,0 +1,114 @@
+{% extends 'base.html' %} {% block title %}매칭 결과 – Roommate Matching{%
+endblock %} {% block content %}
+<div class="container py-4">
+  <h3 class="mb-3">🔍 매칭 결과</h3>
+
+  <!-- ── 내 정보 카드 ──────────────────────────────── -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title mb-3">내 프로필</h5>
+      <div class="row row-cols-2 row-cols-md-4 gy-2 small">
+        <div><strong>이름</strong> : {{ me.name }}</div>
+        <div><strong>학번</strong> : {{ me.student_id }}</div>
+        <div><strong>학년</strong> : {{ me.grade }}학년</div>
+        <div><strong>나이</strong> : {{ me.age }}</div>
+        <div><strong>전공</strong> : {{ me.major }}</div>
+        <div><strong>MBTI</strong> : {{ me.mbti }}</div>
+        <div class="col-12"><strong>주소</strong> : {{ me.address }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 후보 테이블 ──────────────────────────────── -->
+  {% if candidates %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle text-center">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>이름</th>
+          <th>학번</th>
+          <th>학년</th>
+          <th>나이</th>
+          <th>MBTI</th>
+          <th>전공</th>
+          <th>주소</th>
+          <!-- ★ 추가 -->
+          <th>점수</th>
+          <th>거리&nbsp;(km)</th>
+          <th>흡연</th>
+          <th>취침</th>
+          <th>샤워</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody id="result-body">
+        {% for cand in candidates %}
+        <tr {% if loop.index>
+          5 %}class="extra-row d-none"{% endif %}>
+          <td>{{ loop.index }}</td>
+          <td>{{ cand.name }}</td>
+          <td>{{ cand.student_id }}</td>
+          <td>{{ cand.grade }}학년</td>
+          <td>{{ cand.age }}</td>
+          <td>{{ cand.mbti }}</td>
+          <td>{{ cand.major }}</td>
+          <td class="text-start">{{ cand.address }}</td>
+          <td class="fw-bold">{{ "%.2f"|format(cand.score) }}</td>
+          <td>{{ "%.1f"|format(cand.dist_km) }}</td>
+          <td>{{ "흡연" if cand.smoke == "Y" else "비흡연" }}</td>
+          <td>{{ cand.sleep_time }}</td>
+          <td>{{ cand.shower_time }}분</td>
+          <td>
+            {% if cand.matched %}
+            <span class="text-success fw-bold small">매칭 성사!</span>
+            {% elif cand.requested %}
+            <form action="{{ url_for('match.request_match') }}" method="post">
+              <input
+                type="hidden"
+                name="target_id"
+                value="{{ cand.student_id }}"
+              />
+              <button class="btn btn-sm btn-outline-danger">요청 취소</button>
+            </form>
+            {% else %}
+            <form action="{{ url_for('match.request_match') }}" method="post">
+              <input
+                type="hidden"
+                name="target_id"
+                value="{{ cand.student_id }}"
+              />
+              <button class="btn btn-sm btn-primary">매칭 요청</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if candidates|length > 5 %}
+  <div class="text-center">
+    <button id="more-btn" class="btn btn-outline-secondary">더보기</button>
+  </div>
+  {% endif %} {% else %}
+  <p>조건에 맞는 사용자를 찾지 못했습니다.</p>
+  {% endif %}
+</div>
+
+<script>
+  // "더보기" 클릭 시 6~10위 행을 표시
+  document.addEventListener("DOMContentLoaded", () => {
+    const moreBtn = document.getElementById("more-btn");
+    if (!moreBtn) return;
+    moreBtn.addEventListener("click", () => {
+      document
+        .querySelectorAll(".extra-row")
+        .forEach((tr) => tr.classList.remove("d-none"));
+      moreBtn.remove();
+    });
+  });
+</script>
+{% endblock %}
