@@ -1,102 +1,95 @@
-# 🏠 가천대 알고리즘 기말 — 룸메이트 매칭 서비스
+# 🏠 가천대 룸메이트 매칭 서비스 (Roommate Matching)
 
-> A\* · 해시 탐색 · 퀵 정렬을 활용한 기숙사 룸메이트 매칭 웹 프로토타입
+> **"나와 가장 잘 맞는 룸메이트를 알고리즘으로 찾아보세요!"**
+> 다양한 자료구조와 알고리즘을 활용하여 사용자 성향 기반의 최적의 룸메이트를 매칭해주는 웹 서비스입니다.
 
----
-
-## 📂 폴더 구조
-
-```
-roommate-matching/
-├─ app/                 # Flask 백엔드
-│  ├─ routes/           # 화면·API 별 블루프린트
-│  ├─ services/         # 자료구조·알고리즘 구현
-│  └─ templates/        # Jinja2 HTML 템플릿
-├─ data/                # 입력·출력 CSV
-├─ requirements.txt     # 의존 라이브러리(경량)
-├─ run.py               # 서버 진입점
-└─ README.md            # 사용 안내 (현재 파일)
-```
-
-## 📑 주요 파일
-
-| 경로                                 | 설명                                               |
-| ------------------------------------ | -------------------------------------------------- |
-| `data/users.csv`                     | 사용자 샘플 100명(서울) + `lat`/`lon` 좌표         |
-| `data/kr_nodes.csv` · `kr_edges.csv` | 서울 차도 그래프 노드·간선 (A\* 사용)              |
-| `app/services/hash_index.py`         | **해시 테이블**로 필터(기숙사·호실·성별) O(1) 검색 |
-| `app/services/pathfinding.py`        | **A\*** 최단경로 → 거리 점수 산출                  |
-| `app/services/quicksort.py`          | **퀵 정렬**로 점수 내림차순 정렬                   |
-| `app/services/heap_util.py`          | 최소 힙으로 TOP‑10 유지                            |
+<div align=center>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white"/>
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white"/>
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white"/>
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black"/>
+</div>
 
 ---
 
-## ⚙️ 설치 & 실행 (로컬)
+## 📖 소개
 
-** 0. 실행 환경 : VSC(Visual Studio Code) **
+**룸메이트 매칭 서비스**는 단순한 검색을 넘어, 고도화된 알고리즘을 통해 사용자 간의 라이프스타일 적합도를 계산합니다. 주거 공간을 공유할 최적의 파트너를 찾기 위해 정렬, 그래프 탐색, 가중치 기반 스코어링 시스템을 도입하였습니다.
+
+- 🤖 **알고리즘 기반 매칭**: QuickSort, Heap, Scoring 시스템을 활용한 정밀 매칭
+- 🕸️ **관계 시각화**: Graph 자료구조와 Pathfinding을 이용한 사용자 간 연결성 분석
+- ⚡ **빠른 검색**: Hash Index를 도입하여 대규모 사용자 데이터에서도 신속한 정보 조회 가능
+- 💬 **커뮤니케이션**: 매칭된 상대와 직접 소통할 수 있는 채팅 인터페이스 제공
+
+---
+
+## ✨ 주요 기능
+
+| 기능 | 상세 설명 |
+|:---:|---|
+| 🔍 **스마트 매칭** | 라이프스타일(수면 패턴, 흡연 여부 등) 가중치를 분석하여 최적의 상대 추천 |
+| 🛡️ **사용자 인증** | Flask 기반의 안정적인 회원가입 및 로그인 시스템으로 보안 강화 |
+| 🗺️ **그래프 탐색** | 사용자 간의 네트워크를 그래프화하여 관계의 깊이와 경로 분석 |
+| ⚡ **고속 데이터 처리** | QuickSort를 이용한 매칭 점수 정렬 및 효율적인 데이터 관리 |
+| 💬 **실시간 채팅** | 매칭된 룸메이트 후보와 실시간으로 대화하며 성향 확인 |
+
+---
+
+## 🚀 실행 가이드
+
+이 프로젝트는 Python 기반의 Flask 프레임워크를 사용합니다.
+
+### 1️⃣ 환경 구축 및 패키지 설치
+* Python 3.x 버전이 설치되어 있어야 합니다.
+* 터미널에서 아래 명령어를 입력하여 필요한 라이브러리를 설치합니다.
+```bash
+pip install -r requirements.txt
+```
+
+### 2️⃣ 서버 실행
+* 프로젝트 루트 디렉토리에서 아래 명령어를 입력하여 웹 서버를 가동합니다.
+```bash
+python run.py
+```
+
+### 3️⃣ 서비스 접속
+* 브라우저를 열고 `http://127.0.0.1:5000` 주소로 접속하여 서비스를 이용합니다.
+
+---
+
+## 📁 프로젝트 구조
 
 ```bash
-
-# 1. 저장소/폴더 다운로드 후 진입
-cd roommate-matching
-
-# 2. 가상환경 (권장)
-python -m venv venv
-./venv/Scripts/activate   # macOS/Linux: source venv/bin/activate
-
-# 3. 의존성 설치 (≈40 MB)
-pip install -r requirements.txt
-# 설치 도중 오류 발생 시 아래 명령으로 pip 업그레이드 후 다시 실행
-python.exe -m pip install --upgrade pip
-
-# 4. 서버 기동
-python run.py          # http://127.0.0.1:5000/
+roommate-matching/
+├── 📂 app/
+│   ├── 📂 routes/          # 페이지별 라우팅 로직 (Auth, Match, Chat 등)
+│   ├── 📂 services/        # 핵심 알고리즘 (Graph, QuickSort, Scoring, HashIndex)
+│   ├── 📂 templates/       # HTML 레이아웃 및 뷰 파일
+│   └── 📄 models.py        # 데이터 모델 정의
+├── 📂 data/                # 사용자 및 노드 데이터 (CSV 파일 관리)
+├── 📄 config.py            # 앱 설정 및 환경 변수
+├── 📄 run.py               # 서비스 실행 메인 엔트리
+└── 📄 requirements.txt     # 프로젝트 의존성 라이브러리 목록
 ```
 
-> **기본 포트**는 5000 (환경변수 `PORT` 로 재정의 가능)
-
 ---
 
-## 🚀 사용 흐름
+## 🛠️ 기술 스택 (Tech Stack)
 
-1. **회원가입** → 주소는 위도와 경도 값으로 users.csv에 저장
-2. **로그인** → 모든 사용자의 비밀번호 : 1234
-3. **기숙사·호실·성별 필터링** → 해시 테이블로 필터링
-4. **탐색 시작**
+### **Backend & Framework**
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
+![Flask](https://img.shields.io/badge/flask-%23000.svg?style=for-the-badge&logo=flask&logoColor=white)
 
-   2. A\* 거리 + 우선순위 가중치로 점수 계산
-   3. 퀵 정렬 → 힙으로 TOP‑10
+### **Data Structures & Algorithms**
+- **Sorting**: QuickSort, Heap
+- **Graph**: Pathfinding (Relationship Analysis)
+- **Indexing**: Hash Index (Fast Search)
+- **Scoring**: Weighted Preference Matching
 
-5. **매칭 요청·수락**
-
----
-
-## 🔑 샘플 로그인 (데모용)
-
-| 학번     | 비밀번호 |
-| -------- | -------- |
-| 20250001 | 1234     |
-| 20250002 | 1234     |
-
-_(`data/users.csv` 의 `password` 컬럼에 미리 설정됨)_
-
----
-
-## 📚 알고리즘 · 자료구조 요약
-
-| 분류   | 이름        | 구현 파일        | 복잡도          |
-| ------ | ----------- | ---------------- | --------------- |
-| DS     | 해시 테이블 | `hash_index.py`  | ―               |
-| ALG    | 해시 탐색   | `hash_index.py`  | O(1) 평균       |
-| ALG    | A\* 탐색    | `pathfinding.py` | O(E·log V)      |
-| ALG    | 퀵 정렬     | `quicksort.py`   | 평균 O(n log n) |
-| DS+ALG | 힙 Top‑k    | `heap_util.py`   | O(n log k)      |
-
----
-
-## 📝 출처
-
-- **도로 그래프**: OpenStreetMap Contributors (ODbL v1.0) — 2025‑06‑17 서울 영역 추출
-- **주소 데이터**: Kakao Rest API
+### **Frontend**
+![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/javascript-%23F7DF1E.svg?style=for-the-badge&logo=javascript&logoColor=black)
 
 ---
